@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packet Clash: ศึกแย่งแบนด์วิดท์ (3P Online) - ว 4.2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --panel-bg: #0f172a;
+      --p1: #22d3ee; /* Cyan */
+      --p2: #f472b6; /* Magenta/Pink */
+      --p3: #a3e635; /* Lime */
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(34, 211, 238, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(244, 114, 182, 0.08) 0%, transparent 35%),
+        linear-gradient(rgba(15, 23, 42, 0.92), rgba(7, 11, 20, 0.98)),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .font-cyber {
+      font-family: 'Chakra Petch', 'IBM Plex Sans Thai', sans-serif;
+    }
+
+    .neon-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    .action-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .action-card:hover:not(:disabled) {
+      transform: translateY(-4px);
+    }
+
+    .action-card:active:not(:disabled) {
+      transform: translateY(-1px) scale(0.98);
+    }
+
+    .token-p1 { background: var(--p1); box-shadow: 0 0 14px rgba(34, 211, 238, 0.75); }
+    .token-p2 { background: var(--p2); box-shadow: 0 0 14px rgba(244, 114, 182, 0.75); }
+    .token-p3 { background: var(--p3); box-shadow: 0 0 14px rgba(163, 230, 53, 0.75); }
+
+    .pulse-ring {
+      animation: pulseRing 1.8s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+    }
+
+    .board-scroll::-webkit-scrollbar { height: 8px; }
+    .board-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 999px; }
+    .board-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 999px; }
+
+    .btn-neon { transition: all 0.2s ease; }
+    .btn-neon:active { transform: scale(0.97); }
+  </style>
+</head>
+<body class="p-3 sm:p-5 flex flex-col items-center justify-center">
+
+  <!-- Main Container -->
+  <div class="w-full max-w-6xl mx-auto">
+
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-4 neon-card rounded-2xl px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-cyber text-lg sm:text-2xl font-bold tracking-wide bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300 bg-clip-text text-transparent">
+            Packet Clash: ศึกแย่งแบนด์วิดท์ (3P Online)
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400">
+            สาระที่ 4 เทคโนโลยี มาตรฐาน ว 4.2 (วิทยาการคำนวณ) • ออนไลน์แยกเครื่อง & เล่นเครื่องเดียว
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="online-indicator" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] text-slate-300">
+          <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="conn-text">กำลังเชื่อมต่อ...</span>
+        </span>
+        <button id="btn-sound" onclick="toggleSound()" class="btn-neon px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-xs sm:text-sm font-medium flex items-center gap-1.5 text-cyan-300">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">เสียง: เปิด</span>
+        </button>
+        <button id="btn-rules" onclick="toggleModal('modal-rules', true)" class="btn-neon px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-xs sm:text-sm font-medium text-slate-200">
+          กติกา
+        </button>
+        <button id="btn-home" onclick="confirmReset()" class="hidden btn-neon px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/40 text-xs sm:text-sm font-medium text-rose-200">
+          ออก/เริ่มใหม่
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-slate-900 border border-cyan-400/60 text-cyan-200 text-sm font-semibold shadow-2xl"></div>
+
+    <!-- SCREEN 1: SETUP / LOBBY -->
+    <section id="screen-setup" class="neon-card rounded-3xl p-5 sm:p-8 max-w-3xl mx-auto">
+      <div class="text-center mb-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold mb-2">
+          รองรับเล่นออนไลน์แยกเครื่อง 3 คน & Pass-and-Play
+        </span>
+        <h2 class="font-cyber text-2xl sm:text-3xl font-bold text-white mb-2">เลือกโหมดการแข่งขัน</h2>
+        <p class="text-sm text-slate-300">เป้าหมาย: ส่ง Data Packet ถึง <strong class="text-amber-300">ช่องที่ 12</strong> หรือสะสมครบ <strong class="text-amber-300">5 Data Token</strong> ก่อนใคร!</p>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-950/80 border border-slate-800 mb-6">
+        <button id="tab-online" onclick="switchMode('online')" class="py-2.5 rounded-xl font-cyber font-bold text-sm transition-all bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 shadow-lg">
+          🌐 ออนไลน์แยกเครื่อง (Online)
+        </button>
+        <button id="tab-local" onclick="switchMode('local')" class="py-2.5 rounded-xl font-cyber font-bold text-sm transition-all text-slate-400 hover:text-white">
+          📱 เล่นเครื่องเดียว (Pass & Play)
+        </button>
+      </div>
+
+      <!-- ONLINE MODE PANEL -->
+      <div id="panel-online" class="space-y-5">
+        <div>
+          <label class="block text-sm font-semibold text-cyan-300 mb-1.5">ชื่อโหนดของคุณ</label>
+          <input id="online-player-name" type="text" maxlength="16" placeholder="เช่น Node Alpha" class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <!-- Level Selector (shared) -->
+        <div>
+          <p class="text-sm font-semibold text-slate-300 mb-2">ระดับชั้นคำถาม Checkpoint (ว 4.2) <span class="text-xs text-slate-500">(สำหรับผู้สร้างห้อง)</span></p>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" onclick="selectLevel('primary')" id="lvl-primary" class="lvl-btn py-2.5 px-2 rounded-2xl border text-xs sm:text-sm font-semibold transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-cyan-400/50">
+              ประถมศึกษา
+            </button>
+            <button type="button" onclick="selectLevel('secondary')" id="lvl-secondary" class="lvl-btn py-2.5 px-2 rounded-2xl border text-xs sm:text-sm font-semibold transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-cyan-400/50">
+              มัธยมศึกษา
+            </button>
+            <button type="button" onclick="selectLevel('all')" id="lvl-all" class="lvl-btn py-2.5 px-2 rounded-2xl border text-xs sm:text-sm font-semibold transition-all bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-lg shadow-cyan-500/10">
+              รวมทุกระดับ
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <!-- Create Room -->
+          <div class="rounded-2xl p-4 bg-slate-900/70 border border-cyan-500/30 flex flex-col justify-between">
+            <div>
+              <h3 class="font-cyber font-bold text-base text-cyan-300 mb-1">สร้างห้องใหม่</h3>
+              <p class="text-xs text-slate-400 mb-4">รับรหัสห้อง 5 ตัวอักษรเพื่อแชร์ให้เพื่อนอีก 2 คนเข้าร่วม</p>
+            </div>
+            <button onclick="createOnlineRoom()" class="btn-neon w-full py-3 rounded-xl font-cyber font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-sky-300 hover:brightness-110">
+              + สร้างห้อง (Create Room)
+            </button>
+          </div>
+
+          <!-- Join Room -->
+          <div class="rounded-2xl p-4 bg-slate-900/70 border border-pink-500/30 flex flex-col justify-between">
+            <div>
+              <h3 class="font-cyber font-bold text-base text-pink-300 mb-1">เข้าร่วมห้อง</h3>
+              <input id="join-room-code" type="text" maxlength="5" placeholder="กรอกรหัสห้อง 5 หลัก" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-cyber tracking-widest uppercase text-base mb-3 focus:outline-none focus:border-pink-400" />
+            </div>
+            <button onclick="joinOnlineRoom()" class="btn-neon w-full py-3 rounded-xl font-cyber font-bold text-slate-950 bg-gradient-to-r from-pink-400 to-fuchsia-300 hover:brightness-110">
+              → เข้าร่วม (Join Room)
+            </button>
+          </div>
+        </div>
+
+        <p id="online-error" class="hidden text-center text-sm text-rose-400 font-medium"></p>
+      </div>
+
+      <!-- LOCAL MODE PANEL -->
+      <div id="panel-local" class="hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="bg-slate-900/80 border border-cyan-400/40 rounded-2xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-3.5 h-3.5 rounded-full token-p1"></span>
+              <label class="text-sm font-bold text-cyan-300">ผู้เล่น 1</label>
+            </div>
+            <input id="input-p1" type="text" maxlength="16" value="Node Alpha" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400" />
+          </div>
+
+          <div class="bg-slate-900/80 border border-pink-400/40 rounded-2xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-3.5 h-3.5 rounded-full token-p2"></span>
+              <label class="text-sm font-bold text-pink-300">ผู้เล่น 2</label>
+            </div>
+            <input id="input-p2" type="text" maxlength="16" value="Node Beta" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-pink-400" />
+          </div>
+
+          <div class="bg-slate-900/80 border border-lime-400/40 rounded-2xl p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-3.5 h-3.5 rounded-full token-p3"></span>
+              <label class="text-sm font-bold text-lime-300">ผู้เล่น 3</label>
+            </div>
+            <input id="input-p3" type="text" maxlength="16" value="Node Gamma" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-lime-400" />
+          </div>
+        </div>
+
+        <button onclick="startLocalGame()" class="btn-neon w-full py-4 rounded-2xl font-cyber text-lg font-bold text-slate-950 bg-gradient-to-r from-cyan-400 via-sky-300 to-lime-400 shadow-xl shadow-cyan-500/25 hover:brightness-110">
+          เริ่มต้นเล่นบนเครื่องเดียว (3 คน)
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 1.5: ONLINE WAITING ROOM -->
+    <section id="screen-waiting" class="hidden neon-card rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto text-center">
+      <p class="text-xs font-semibold uppercase tracking-widest text-cyan-300 mb-1">ห้องรอผู้เล่นออนไลน์</p>
+      <div class="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-slate-950 border-2 border-cyan-400/60 mb-4">
+        <span id="display-room-code" class="font-cyber text-3xl sm:text-4xl font-bold tracking-[0.25em] text-white">-----</span>
+        <button onclick="copyRoomCode()" class="btn-neon px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-xs font-bold">
+          คัดลอก
+        </button>
+      </div>
+      <p class="text-sm text-slate-300 mb-5">ส่งรหัสห้องนี้ให้เพื่อนอีก 2 คนกรอกเข้าร่วม • ระดับคำถาม: <strong id="display-room-level" class="text-amber-300">รวมทุกระดับ</strong></p>
+
+      <div id="waiting-players-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="btn-host-start" onclick="hostStartOnlineGame()" class="hidden btn-neon flex-1 py-3.5 rounded-2xl font-cyber font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-lime-400 hover:brightness-110 disabled:opacity-40">
+          เริ่มเกมทันที!
+        </button>
+        <p id="waiting-guest-msg" class="hidden flex-1 py-3.5 px-4 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-slate-300">
+          กำลังรอผู้สร้างห้อง (Host) กดเริ่มเกม...
+        </p>
+        <button onclick="leaveRoom()" class="btn-neon px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-semibold">
+          ออกจากห้อง
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE GAME -->
+    <section id="screen-game" class="hidden space-y-4">
+
+      <!-- Room Info Strip (Online Only) -->
+      <div id="game-room-strip" class="hidden flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-2xl bg-slate-900/80 border border-cyan-500/30 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-300">ห้องออนไลน์:</span>
+          <strong id="ingame-room-code" class="font-cyber text-cyan-300 tracking-widest text-sm">-----</strong>
+          <button onclick="copyRoomCode()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">คัดลอก</button>
+        </div>
+        <div class="text-slate-300">
+          คุณคือ: <strong id="ingame-my-name" class="text-white">-</strong>
+        </div>
+      </div>
+
+      <!-- Player Status Bar -->
+      <div id="status-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- 3-Lane Network Board -->
+      <div class="neon-card rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="font-cyber text-sm sm:text-base font-bold text-slate-200">เครือข่าย 3 เลน (ช่อง 0 → 12)</span>
+            <span id="round-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 border border-slate-600 text-cyan-300">รอบที่ 1</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs text-slate-300">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-500/80 inline-block"></span> Boost (+1)</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500/80 inline-block"></span> Checkpoint ว 4.2</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-500/80 inline-block"></span> คอขวด (ช้าลง)</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-400 inline-block"></span> เส้นชัย (12)</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto board-scroll pb-2">
+          <div id="board-lanes" class="min-w-[780px] space-y-2.5">
+            <!-- Lanes rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Turn Action Panel & Event Log -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 neon-card rounded-3xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <p class="text-xs text-slate-400 uppercase tracking-wider">เทิร์นปัจจุบัน</p>
+              <h3 id="turn-player-title" class="font-cyber text-lg sm:text-xl font-bold text-cyan-300">Node Alpha</h3>
+            </div>
+            <div id="turn-status-badges" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div id="congestion-warning" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs sm:text-sm">
+            ⚠️ <strong>Congestion (ความแออัด):</strong> นำห่างอันดับ 2 เกิน 3 ช่อง แบนด์วิดท์ลดลงชั่วคราว (การ์ดเดินหน้า -1 ช่อง)
+          </div>
+
+          <div id="waiting-turn-banner" class="hidden py-8 px-4 rounded-2xl bg-slate-950/60 border border-slate-700/80 text-center">
+            <div class="inline-block w-8 h-8 rounded-full border-4 border-cyan-400/30 border-t-cyan-400 animate-spin mb-3"></div>
+            <p class="font-cyber text-base font-bold text-slate-200">กำลังรอ <span id="waiting-turn-name" class="text-cyan-300">-</span> เลือกการ์ด...</p>
+            <p class="text-xs text-slate-400 mt-1">กระดานและบันทึกเหตุการณ์จะอัปเดตอัตโนมัติแบบเรียลไทม์</p>
+          </div>
+
+          <div id="active-turn-area">
+            <p class="text-xs sm:text-sm text-slate-300 mb-3">เลือกการ์ดแอ็กชัน 1 ใบเพื่อส่งแพ็กเก็ต:</p>
+            <div id="cards-container" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- Live Log -->
+        <div class="neon-card rounded-3xl p-4 sm:p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-cyber text-sm font-bold text-slate-200">บันทึกเครือข่าย (Action Log)</h4>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          </div>
+          <div id="game-log" class="flex-1 max-h-56 lg:max-h-64 overflow-y-auto space-y-2 text-xs pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: GAME OVER -->
+    <section id="screen-gameover" class="hidden neon-card rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto text-center">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 text-slate-950 text-3xl mb-4 shadow-lg shadow-amber-500/30">
+        🏆
+      </div>
+      <p class="text-sm text-cyan-300 font-semibold mb-1">การส่งข้อมูลเสร็จสมบูรณ์!</p>
+      <h2 id="winner-name" class="font-cyber text-3xl sm:text-4xl font-bold text-white mb-2">ผู้ชนะ: -</h2>
+      <p id="winner-reason" class="text-sm text-slate-300 mb-6">-</p>
+
+      <div id="final-rankings" class="space-y-3 text-left mb-7"></div>
+
+      <button onclick="resetToSetup()" class="btn-neon px-8 py-3.5 rounded-2xl font-cyber text-base font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-lime-400 hover:brightness-110 shadow-lg">
+        กลับหน้า Lobby
+      </button>
+    </section>
+
+  </div>
+
+  <!-- MODAL: TARGET SELECTION (DDoS) -->
+  <div id="modal-target" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="neon-card rounded-3xl p-6 max-w-md w-full border border-rose-500/40">
+      <h3 class="font-cyber text-xl font-bold text-rose-300 mb-2">เลือกเป้าหมาย DDoS Attack</h3>
+      <p class="text-sm text-slate-300 mb-4">เลือกผู้เล่น 1 คนเพื่อโจมตีให้ถอยหลัง 2 ช่อง (หากเป้าหมายมี Firewall โล่จะกันไว้ได้)</p>
+      <div id="target-buttons" class="space-y-2.5 mb-4"></div>
+      <button onclick="toggleModal('modal-target', false)" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm">ยกเลิก</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CHECKPOINT QUIZ (ว 4.2) -->
+  <div id="modal-quiz" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="neon-card rounded-3xl p-5 sm:p-7 max-w-xl w-full border border-rose-400/50 relative overflow-hidden">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold">CHECKPOINT ว 4.2</span>
+          <span id="quiz-level-badge" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 text-xs">ประถม</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-amber-400/50">
+          <span class="text-amber-300 text-xs">⏱️</span>
+          <span id="quiz-timer" class="font-cyber font-bold text-amber-300 text-sm">15s</span>
+        </div>
+      </div>
+
+      <h3 id="quiz-player-label" class="text-xs font-semibold text-cyan-300 mb-1">คำถามสำหรับ: -</h3>
+      <p id="quiz-question" class="text-base sm:text-lg font-bold text-white mb-4 leading-relaxed"></p>
+
+      <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4"></div>
+
+      <div id="quiz-feedback" class="hidden rounded-2xl p-4 mb-4 border">
+        <p id="quiz-result-title" class="font-bold text-sm mb-1"></p>
+        <p id="quiz-explanation" class="text-xs sm:text-sm text-slate-200"></p>
+      </div>
+
+      <button id="btn-quiz-close" onclick="finishQuiz()" class="hidden btn-neon w-full py-3 rounded-xl font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300">
+        ดำเนินการต่อ
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: RULES -->
+  <div id="modal-rules" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="neon-card rounded-3xl p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto">
+      <h3 class="font-cyber text-xl font-bold text-cyan-300 mb-3">กติกา Packet Clash (3P Online)</h3>
+      <ul class="space-y-2.5 text-sm text-slate-300 list-disc pl-5 mb-5">
+        <li><strong>โหมดออนไลน์แยกเครื่อง:</strong> สร้างห้องรับรหัส 5 หลัก ส่งให้เพื่อนอีก 2 คนกรอกเข้าร่วม ผู้สร้างห้อง (Host) กดเริ่มเกมได้เมื่อมีผู้เล่น 2–3 คน</li>
+        <li><strong>เป้าหมาย:</strong> เดินไปให้ถึง <strong>ช่องที่ 12</strong> หรือสะสม <strong>5 Data Token</strong> ก่อนใคร</li>
+        <li><strong>ช่องพิเศษบนกระดาน:</strong>
+          <br>• <span class="text-indigo-300 font-semibold">Boost (ช่องสีม่วง):</span> ขยับเพิ่ม +1 ช่องทันที
+          <br>• <span class="text-rose-300 font-semibold">Checkpoint ว 4.2 (ช่องสีแดง):</span> ตอบคำถามใน 15 วินาที ตอบถูกได้เดิน +2 และ +1 Token!
+          <br>• <span class="text-amber-300 font-semibold">คอขวด (ช่องสีเหลือง):</span> หากไม่มีการ์ด If-Else จะเสียความเร็วถอยหลัง 1 ช่อง
+        </li>
+        <li><strong>ระบบสมดุล (Anti-Snowball):</strong> อันดับ 1 ที่นำห่างเกิน 3 ช่อง จะติดดีบัฟแบนด์วิดท์แออัด (เดินหน้า -1 ช่อง)</li>
+      </ul>
+      <button onclick="toggleModal('modal-rules', false)" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm hover:bg-cyan-400">เข้าใจแล้ว</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM RESET -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="neon-card rounded-3xl p-6 max-w-sm w-full text-center">
+      <h3 class="font-cyber text-lg font-bold text-white mb-2">ออกจากเกมปัจจุบัน?</h3>
+      <p class="text-sm text-slate-300 mb-5">ระบบจะนำคุณกลับไปหน้า Lobby เพื่อเลือกโหมดหรือห้องใหม่</p>
+      <div class="flex gap-3">
+        <button onclick="toggleModal('modal-reset', false)" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm">ยกเลิก</button>
+        <button onclick="resetToSetup()" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white font-bold text-sm hover:bg-rose-400">ออกเลย</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE + GAME SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== FIREBASE INIT ====================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let appId = 'packet-clash-3p-default';
+    let roomUnsubscribe = null;
+
+    async function initFirebase() {
+      try {
+        if (typeof __app_id !== 'undefined') appId = __app_id;
+        if (typeof __firebase_config === 'undefined') {
+          setConnStatus(false, 'โหมดออฟไลน์');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        setConnStatus(true, 'เชื่อมต่อออนไลน์แล้ว');
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setConnStatus(false, 'ออฟไลน์');
+      }
+    }
+
+    function setConnStatus(ok, text) {
+      const dot = document.getElementById('conn-dot');
+      const txt = document.getElementById('conn-text');
+      if (dot && txt) {
+        dot.className = `w-2 h-2 rounded-full ${ok ? 'bg-emerald-400' : 'bg-rose-400'}`;
+        txt.textContent = text;
+      }
+    }
+
+    function getRoomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'packet_clash_rooms', code);
+    }
+
+    // ==================== AUDIO ENGINE ====================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTone(freq, duration = 0.12, type = 'sine', vol = 0.12) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+    const sfxClick = () => playTone(520, 0.07, 'triangle', 0.1);
+    const sfxMove = () => { playTone(380, 0.09, 'sine', 0.12); setTimeout(() => playTone(620, 0.11, 'sine', 0.1), 65); };
+    const sfxAttack = () => { playTone(180, 0.18, 'sawtooth', 0.1); setTimeout(() => playTone(120, 0.22, 'sawtooth', 0.1), 100); };
+    const sfxShield = () => { playTone(440, 0.1, 'sine', 0.1); setTimeout(() => playTone(880, 0.18, 'triangle', 0.12), 70); };
+    const sfxCorrect = () => { playTone(523.25, 0.1, 'triangle', 0.12); setTimeout(() => playTone(659.25, 0.1, 'triangle', 0.12), 90); setTimeout(() => playTone(783.99, 0.2, 'triangle', 0.14), 180); };
+    const sfxWrong = () => { playTone(220, 0.15, 'sawtooth', 0.1); setTimeout(() => playTone(165, 0.25, 'sawtooth', 0.1), 120); };
+    const sfxWin = () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.14), i * 110));
+
+    window.toggleSound = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = soundEnabled ? 'เสียง: เปิด' : 'เสียง: ปิด';
+      if (soundEnabled) sfxClick();
+    };
+
+    // ==================== QUESTION BANK (ว 4.2) ====================
+    const QUESTIONS = [
+      { level: 'primary', q: 'สัญลักษณ์ "สี่เหลี่ยมขนมเปียกปูน" ในผังงาน (Flowchart) ใช้แทนขั้นตอนใด?', options: ['การตัดสินใจ (เงื่อนไข)', 'จุดเริ่มต้น/สิ้นสุด', 'การแสดงผลหน้าจอ', 'การคำนวณทั่วไป'], answer: 0, explain: 'สี่เหลี่ยมขนมเปียกปูนใช้ตรวจสอบเงื่อนไข เช่น จริง/เท็จ หรือ ใช่/ไม่ใช่' },
+      { level: 'primary', q: 'ข้อใดคือการใช้อินเทอร์เน็ตอย่างปลอดภัยที่สุด?', options: ['ตั้งรหัสผ่านเดายากและไม่บอกใคร', 'ใช้รหัสผ่าน 123456 ทุกเว็บ', 'โพสต์ที่อยู่บ้านลงโซเชียล', 'คลิกลิงก์แจกของรางวัลทันที'], answer: 0, explain: 'การตั้งรหัสผ่านที่แข็งแรงและเก็บเป็นความลับช่วยป้องกันบัญชีถูกแฮก' },
+      { level: 'primary', q: 'การสั่งให้หุ่นยนต์ "เดินหน้า 1 ก้าว ทำซ้ำ 5 ครั้ง" ตรงกับแนวคิดใด?', options: ['การวนซ้ำ (Loop)', 'การเลือกทำ (Selection)', 'การสุ่ม (Random)', 'การลบข้อมูล (Delete)'], answer: 0, explain: 'Loop คือคำสั่งให้ทำงานเดิมซ้ำๆ ตามจำนวนรอบหรือเงื่อนไขที่กำหนด' },
+      { level: 'primary', q: 'หากได้รับข้อความว่า "คุณถูกรางวัลใหญ่ กรุณากรอกรหัสผ่านเพื่อรับเงิน" ควรทำอย่างไร?', options: ['ไม่เชื่อและไม่คลิกลิงก์', 'รีบกรอกรหัสผ่านทันที', 'แชร์ต่อให้เพื่อนทุกคน', 'โอนเงินค่าธรรมเนียม'], answer: 0, explain: 'ข้อความหลอกให้กรอกข้อมูลสำคัญเรียกว่า Phishing ควรหลีกเลี่ยงทันที' },
+      { level: 'primary', q: 'ข้อใดคือการลำดับขั้นตอน (Algorithm) ที่ถูกต้องสำหรับการแปรงฟัน?', options: ['บีบยาสีฟัน → แปรงฟัน → บ้วนน้ำ', 'บ้วนน้ำ → แปรงฟัน → บีบยาสีฟัน', 'แปรงฟัน → บีบยาสีฟัน → เก็บแปรง', 'เก็บแปรง → บีบยาสีฟัน → บ้วนน้ำ'], answer: 0, explain: 'อัลกอริทึมต้องเรียงลำดับขั้นตอนก่อน-หลังอย่างมีเหตุผลจึงจะได้ผลลัพธ์ถูกต้อง' },
+      { level: 'primary', q: 'ข้อมูลใดถือเป็น "ข้อมูลส่วนตัว" ที่ไม่ควรเปิดเผยในที่สาธารณะออนไลน์?', options: ['เลขบัตรประชาชนและรหัสผ่าน', 'ชื่อการ์ตูนที่ชอบ', 'สีโปรด', 'อาหารที่อยากกิน'], answer: 0, explain: 'ข้อมูลระบุตัวตนและรหัสผ่านอาจถูกมิจฉาชีพนำไปสวมรอยหรือขโมยบัญชีได้' },
+
+      { level: 'secondary', q: 'เลขฐานสอง "1010" มีค่าเท่ากับเท่าใดในระบบเลขฐานสิบ?', options: ['10', '8', '12', '6'], answer: 0, explain: 'คำนวณได้จาก (1×8) + (0×4) + (1×2) + (0×1) = 10' },
+      { level: 'secondary', q: 'การแบ่งปัญหาใหญ่ที่ซับซ้อนให้เป็นปัญหาย่อยๆ ที่จัดการง่ายขึ้น คือองค์ประกอบใด?', options: ['การแยกส่วนประกอบ (Decomposition)', 'การหารูปแบบ (Pattern)', 'การคิดเชิงนามธรรม (Abstraction)', 'อัลกอริทึม (Algorithm)'], answer: 0, explain: 'Decomposition ช่วยลดความซับซ้อนของปัญหาใหญ่ด้วยการแยกเป็นส่วนย่อยๆ' },
+      { level: 'secondary', q: 'ข้อใดคือความหมายของ "Firewall" ในระบบเครือข่ายคอมพิวเตอร์?', options: ['ระบบคัดกรองและป้องกันการเข้าถึงที่ไม่ได้รับอนุญาต', 'โปรแกรมตัดต่อวิดีโอความเร็วสูง', 'สายเคเบิลใยแก้วนำแสง', 'ไวรัสที่ทำให้เครื่องช้า'], answer: 0, explain: 'Firewall ทำหน้าที่เสมือนกำแพงกรองแพ็กเก็ตข้อมูลเพื่อป้องกันภัยคุกคามทางไซเบอร์' },
+      { level: 'secondary', q: 'การโจมตีแบบ DDoS ส่งผลอย่างไรต่อเซิร์ฟเวอร์?', options: ['ส่งคำขอจำนวนมากจนเซิร์ฟเวอร์ล่มหรือช้า', 'ลบไฟล์ทั้งหมดในแฟลชไดรฟ์', 'เปลี่ยนสีหน้าจอคอมพิวเตอร์', 'ทำให้คีย์บอร์ดพิมพ์ไม่ได้'], answer: 0, explain: 'DDoS คือการระดมส่ง Traffic มหาศาลเพื่อแย่งแบนด์วิดท์และทรัพยากรจนระบบให้บริการไม่ได้' },
+      { level: 'secondary', q: 'โครงสร้างข้อมูลแบบใดทำงานตามหลัก "เข้าทีหลัง ออกก่อน" (LIFO)?', options: ['Stack (สแต็ก)', 'Queue (คิว)', 'Array (อาร์เรย์)', 'Graph (กราฟ)'], answer: 0, explain: 'Stack ใช้หลัก Last-In, First-Out เหมือนการวางจานซ้อนกันแล้วหยิบใบบนสุดก่อน' },
+      { level: 'secondary', q: 'ก่อนนำภาพหรือข้อมูลจากอินเทอร์เน็ตมาใช้ทำรายงาน ควรคำนึงถึงเรื่องใด?', options: ['ลิขสิทธิ์และอ้างอิงแหล่งที่มา', 'ความละเอียดของภาพเท่านั้น', 'ขนาดไฟล์ต้องเล็กที่สุด', 'สีของภาพต้องเข้ากับสไลด์'], answer: 0, explain: 'การเคารพทรัพย์สินทางปัญญาและให้เครดิตเจ้าของผลงานเป็นหลักสำคัญของพลเมืองดิจิทัล' },
+      { level: 'secondary', q: 'การยืนยันตัวตนแบบ 2 ขั้นตอน (2FA) ช่วยเพิ่มความปลอดภัยได้อย่างไร?', options: ['ต้องใช้ทั้งรหัสผ่านและรหัสยืนยันอีกชั้น (เช่น OTP)', 'ทำให้ไม่ต้องจำรหัสผ่านอีกเลย', 'ช่วยเร่งความเร็วอินเทอร์เน็ตเป็น 2 เท่า', 'บล็อกโฆษณาทุกเว็บไซต์'], answer: 0, explain: 'แม้รหัสผ่านรั่วไหล ผู้โจมตีก็ยังไม่สามารถเข้าบัญชีได้หากไม่มีปัจจัยยืนยันที่สอง' }
+    ];
+
+    // ==================== CONSTANTS ====================
+    const MAX_POS = 12;
+    const WIN_TOKENS = 5;
+    const TILE_TYPES = { 0: 'start', 3: 'boost', 4: 'checkpoint', 6: 'congestion', 8: 'boost', 9: 'checkpoint', 11: 'congestion', 12: 'finish' };
+    const PLAYER_STYLES = [
+      { color: '#22d3ee', twText: 'text-cyan-300', twBorder: 'border-cyan-400', tokenClass: 'token-p1' },
+      { color: '#f472b6', twText: 'text-pink-300', twBorder: 'border-pink-400', tokenClass: 'token-p2' },
+      { color: '#a3e635', twText: 'text-lime-300', twBorder: 'border-lime-400', tokenClass: 'token-p3' }
+    ];
+    const CARD_POOL = [
+      { id: 'seq2', name: 'Sequence +2', type: 'logic', desc: 'เดินหน้า 2 ช่อง', icon: '⚡', color: 'cyan', move: 2 },
+      { id: 'loop3', name: 'Loop x2', type: 'logic', desc: 'เดินหน้า 3 ช่อง', icon: '🔁', color: 'sky', move: 3 },
+      { id: 'ifelse', name: 'If-Else Shortcut', type: 'logic', desc: 'เดินหน้า 2 ช่อง & ข้ามช่องคอขวดได้', icon: '🔀', color: 'indigo', move: 2, bypassCongestion: true },
+      { id: 'ddos', name: 'DDoS Attack', type: 'attack', desc: 'เลือกคู่แข่ง 1 คน ถอยหลัง 2 ช่อง', icon: '💥', color: 'rose' },
+      { id: 'firewall', name: 'Firewall Shield', type: 'defense', desc: 'สร้างโล่ป้องกันการโจมตี 1 ครั้ง', icon: '🛡️', color: 'emerald' },
+      { id: 'cache', name: 'Cache Boost', type: 'buff', desc: 'รับ +1 Data Token และเดินหน้า 1 ช่อง', icon: '💎', color: 'amber', move: 1, token: 1 },
+      { id: 'challenge', name: 'Checkpoint ท้าทาย', type: 'quiz', desc: 'ตอบคำถาม ว 4.2 ลุ้น +2 ช่อง & +1 Token', icon: '🧠', color: 'fuchsia' }
+    ];
+
+    // ==================== STATE ====================
+    let mode = 'online'; // 'online' | 'local'
+    let selectedLevel = 'all';
+    let roomCode = null;
+    let isHost = false;
+    let players = [];
+    let currentTurn = 0;
+    let roundNum = 1;
+    let logs = [];
+    let currentHand = [];
+    let usedQuestionIdx = new Set();
+    let quizTimerInterval = null;
+    let pendingQuizResolve = null;
+    let isGameOver = false;
+    let winnerInfo = null;
+
+    // ==================== UI HELPERS ====================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    window.toggleModal = (id, show) => {
+      const el = document.getElementById(id);
+      if (show) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    };
+
+    window.switchMode = (newMode) => {
+      sfxClick();
+      mode = newMode;
+      const isOnline = mode === 'online';
+      document.getElementById('panel-online').classList.toggle('hidden', !isOnline);
+      document.getElementById('panel-local').classList.toggle('hidden', isOnline);
+      document.getElementById('tab-online').className = isOnline
+        ? 'py-2.5 rounded-xl font-cyber font-bold text-sm transition-all bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 shadow-lg'
+        : 'py-2.5 rounded-xl font-cyber font-bold text-sm transition-all text-slate-400 hover:text-white';
+      document.getElementById('tab-local').className = !isOnline
+        ? 'py-2.5 rounded-xl font-cyber font-bold text-sm transition-all bg-gradient-to-r from-cyan-500 to-lime-400 text-slate-950 shadow-lg'
+        : 'py-2.5 rounded-xl font-cyber font-bold text-sm transition-all text-slate-400 hover:text-white';
+    };
+
+    window.selectLevel = (lvl) => {
+      sfxClick();
+      selectedLevel = lvl;
+      document.querySelectorAll('.lvl-btn').forEach(btn => {
+        btn.className = 'lvl-btn py-2.5 px-2 rounded-2xl border text-xs sm:text-sm font-semibold transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-cyan-400/50';
+      });
+      document.getElementById('lvl-' + lvl).className = 'lvl-btn py-2.5 px-2 rounded-2xl border text-xs sm:text-sm font-semibold transition-all bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow-lg shadow-cyan-500/10';
+    };
+
+    window.copyRoomCode = () => {
+      if (!roomCode) return;
+      const temp = document.createElement('textarea');
+      temp.value = roomCode;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      sfxClick();
+      showToast(`คัดลอกรหัสห้อง ${roomCode} แล้ว!`);
+    };
+
+    function genRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let res = '';
+      for (let i = 0; i < 5; i++) res += chars[Math.floor(Math.random() * chars.length)];
+      return res;
+    }
+
+    function levelLabel(lvl) {
+      if (lvl === 'primary') return 'ประถมศึกษา';
+      if (lvl === 'secondary') return 'มัธยมศึกษา';
+      return 'รวมทุกระดับ';
+    }
+
+    // ==================== ONLINE ROOM LOGIC ====================
+    window.createOnlineRoom = async () => {
+      const errEl = document.getElementById('online-error');
+      errEl.classList.add('hidden');
+      if (!db || !currentUser) {
+        errEl.textContent = 'ยังไม่ได้เชื่อมต่อระบบออนไลน์ กรุณาลองใหม่หรือเลือกโหมดเล่นเครื่องเดียว';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      sfxClick();
+      const myName = document.getElementById('online-player-name').value.trim() || 'Node Host';
+      const code = genRoomCode();
+      roomCode = code;
+      isHost = true;
+
+      const initialData = {
+        status: 'waiting',
+        hostId: currentUser.uid,
+        level: selectedLevel,
+        roundNum: 1,
+        currentTurn: 0,
+        players: [
+          { uid: currentUser.uid, name: myName, pos: 0, tokens: 0, shield: false, correctQuiz: 0, ready: true }
+        ],
+        logs: [`🌐 สร้างห้อง ${code} โดย ${myName}`],
+        winner: null,
+        updatedAt: Date.now()
+      };
+
+      try {
+        await setDoc(getRoomDocRef(code), initialData);
+        subscribeToRoom(code);
+      } catch (e) {
+        errEl.textContent = 'ไม่สามารถสร้างห้องได้: ' + e.message;
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    window.joinOnlineRoom = async () => {
+      const errEl = document.getElementById('online-error');
+      errEl.classList.add('hidden');
+      if (!db || !currentUser) {
+        errEl.textContent = 'ยังไม่ได้เชื่อมต่อระบบออนไลน์';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const code = document.getElementById('join-room-code').value.trim().toUpperCase();
+      if (code.length < 4) {
+        errEl.textContent = 'กรุณากรอกรหัสห้องให้ถูกต้อง';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const myName = document.getElementById('online-player-name').value.trim() || 'Node Guest';
+      sfxClick();
+
+      try {
+        const ref = getRoomDocRef(code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          errEl.textContent = `ไม่พบห้องรหัส "${code}"`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const data = snap.data();
+        const existing = (data.players || []).find(p => p.uid === currentUser.uid);
+        if (!existing) {
+          if (data.status !== 'waiting') {
+            errEl.textContent = 'ห้องนี้เริ่มเกมไปแล้ว';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (data.players.length >= 3) {
+            errEl.textContent = 'ห้องนี้มีผู้เล่นครบ 3 คนแล้ว';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const newPlayers = [...data.players, { uid: currentUser.uid, name: myName, pos: 0, tokens: 0, shield: false, correctQuiz: 0, ready: true }];
+          const newLogs = [`📥 ${myName} เข้าร่วมห้องแล้ว (${newPlayers.length}/3)`, ...(data.logs || [])].slice(0, 30);
+          await updateDoc(ref, { players: newPlayers, logs: newLogs, updatedAt: Date.now() });
+        }
+        roomCode = code;
+        isHost = (data.hostId === currentUser.uid);
+        subscribeToRoom(code);
+      } catch (e) {
+        errEl.textContent = 'เข้าร่วมห้องไม่สำเร็จ: ' + e.message;
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    function subscribeToRoom(code) {
+      if (roomUnsubscribe) roomUnsubscribe();
+      roomUnsubscribe = onSnapshot(getRoomDocRef(code), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        applyRoomState(data);
+      }, (err) => {
+        console.error('Snapshot error:', err);
+        showToast('การซิงก์ข้อมูลขัดข้อง');
+      });
+    }
+
+    function applyRoomState(data) {
+      selectedLevel = data.level || 'all';
+      roundNum = data.roundNum || 1;
+      currentTurn = data.currentTurn || 0;
+      logs = data.logs || [];
+      winnerInfo = data.winner || null;
+
+      players = (data.players || []).map((p, idx) => ({
+        ...p,
+        ...PLAYER_STYLES[idx % 3]
+      }));
+
+      if (data.status === 'waiting') {
+        document.getElementById('screen-setup').classList.add('hidden');
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-gameover').classList.add('hidden');
+        document.getElementById('screen-waiting').classList.remove('hidden');
+        document.getElementById('btn-home').classList.remove('hidden');
+
+        document.getElementById('display-room-code').textContent = roomCode;
+        document.getElementById('display-room-level').textContent = levelLabel(selectedLevel);
+        renderWaitingRoom();
+      } else if (data.status === 'playing') {
+        isGameOver = false;
+        document.getElementById('screen-setup').classList.add('hidden');
+        document.getElementById('screen-waiting').classList.add('hidden');
+        document.getElementById('screen-gameover').classList.add('hidden');
+        document.getElementById('screen-game').classList.remove('hidden');
+        document.getElementById('btn-home').classList.remove('hidden');
+
+        document.getElementById('game-room-strip').classList.remove('hidden');
+        document.getElementById('ingame-room-code').textContent = roomCode;
+        const me = players.find(p => p.uid === currentUser?.uid);
+        document.getElementById('ingame-my-name').textContent = me ? me.name : '-';
+
+        if (isMyTurn() && currentHand.length === 0) drawHand();
+        renderAll();
+      } else if (data.status === 'finished' && winnerInfo) {
+        isGameOver = true;
+        sfxWin();
+        showGameOver(winnerInfo.player, winnerInfo.reason);
+      }
+    }
+
+    function renderWaitingRoom() {
+      const list = document.getElementById('waiting-players-list');
+      let html = '';
+      for (let i = 0; i < 3; i++) {
+        const p = players[i];
+        const st = PLAYER_STYLES[i];
+        if (p) {
+          html += `
+            <div class="rounded-2xl p-4 bg-slate-900 border ${st.twBorder} flex flex-col items-center">
+              <span class="w-4 h-4 rounded-full ${st.tokenClass} mb-2"></span>
+              <div class="font-cyber font-bold text-sm ${st.twText} truncate max-w-full">${p.name}</div>
+              <span class="text-[11px] text-emerald-300 mt-1">● พร้อมเล่น</span>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="rounded-2xl p-4 bg-slate-950/60 border border-dashed border-slate-700 flex flex-col items-center justify-center text-slate-500">
+              <span class="text-xl mb-1">⏳</span>
+              <div class="text-xs">รอผู้เล่นคนที่ ${i + 1}...</div>
+            </div>
+          `;
+        }
+      }
+      list.innerHTML = html;
+
+      const hostBtn = document.getElementById('btn-host-start');
+      const guestMsg = document.getElementById('waiting-guest-msg');
+      if (isHost) {
+        hostBtn.classList.remove('hidden');
+        guestMsg.classList.add('hidden');
+        hostBtn.disabled = players.length < 2;
+        hostBtn.textContent = players.length < 2 ? 'รอผู้เล่นอย่างน้อย 2 คน...' : `เริ่มเกมเลย! (${players.length}/3 คน)`;
+      } else {
+        hostBtn.classList.add('hidden');
+        guestMsg.classList.remove('hidden');
+      }
+    }
+
+    window.hostStartOnlineGame = async () => {
+      if (!isHost || players.length < 2) return;
+      sfxClick();
+      const newLogs = [`🚀 โฮสต์เริ่มการแข่งขัน! โหมดคำถาม: ${levelLabel(selectedLevel)}`, ...logs].slice(0, 30);
+      await updateDoc(getRoomDocRef(roomCode), {
+        status: 'playing',
+        logs: newLogs,
+        currentTurn: 0,
+        roundNum: 1,
+        updatedAt: Date.now()
+      });
+    };
+
+    window.leaveRoom = () => {
+      resetToSetup();
+    };
+
+    async function syncOnlineState(overrides = {}) {
+      if (mode !== 'online' || !roomCode || !db) return;
+      const cleanPlayers = players.map(({ uid, name, pos, tokens, shield, correctQuiz, ready }) => ({
+        uid, name, pos, tokens, shield, correctQuiz, ready: ready ?? true
+      }));
+      const payload = {
+        players: cleanPlayers,
+        currentTurn,
+        roundNum,
+        logs: logs.slice(0, 30),
+        updatedAt: Date.now(),
+        ...overrides
+      };
+      try {
+        await updateDoc(getRoomDocRef(roomCode), payload);
+      } catch (e) {
+        console.error('Sync error:', e);
+      }
+    }
+
+    function isMyTurn() {
+      if (mode === 'local') return true;
+      const active = players[currentTurn];
+      return active && currentUser && active.uid === currentUser.uid;
+    }
+
+    // ==================== LOCAL GAME ====================
+    window.startLocalGame = () => {
+      sfxClick();
+      mode = 'local';
+      roomCode = null;
+      if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+
+      const n1 = document.getElementById('input-p1').value.trim() || 'Node Alpha';
+      const n2 = document.getElementById('input-p2').value.trim() || 'Node Beta';
+      const n3 = document.getElementById('input-p3').value.trim() || 'Node Gamma';
+
+      players = [
+        { uid: 'local-0', name: n1, ...PLAYER_STYLES[0], pos: 0, tokens: 0, shield: false, correctQuiz: 0 },
+        { uid: 'local-1', name: n2, ...PLAYER_STYLES[1], pos: 0, tokens: 0, shield: false, correctQuiz: 0 },
+        { uid: 'local-2', name: n3, ...PLAYER_STYLES[2], pos: 0, tokens: 0, shield: false, correctQuiz: 0 }
+      ];
+      currentTurn = 0;
+      roundNum = 1;
+      isGameOver = false;
+      usedQuestionIdx.clear();
+      logs = [`🚀 เริ่มการแข่งขันแบบเครื่องเดียว! โหมดคำถาม: ${levelLabel(selectedLevel)}`];
+
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-waiting').classList.add('hidden');
+      document.getElementById('screen-gameover').classList.add('hidden');
+      document.getElementById('game-room-strip').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+      document.getElementById('btn-home').classList.remove('hidden');
+
+      drawHand();
+      renderAll();
+    };
+
+    window.confirmReset = () => { sfxClick(); toggleModal('modal-reset', true); };
+
+    window.resetToSetup = () => {
+      sfxClick();
+      clearInterval(quizTimerInterval);
+      if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+      roomCode = null;
+      isHost = false;
+      currentHand = [];
+      toggleModal('modal-reset', false);
+      toggleModal('modal-quiz', false);
+      toggleModal('modal-target', false);
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-waiting').classList.add('hidden');
+      document.getElementById('screen-gameover').classList.add('hidden');
+      document.getElementById('btn-home').classList.add('hidden');
+      document.getElementById('screen-setup').classList.remove('hidden');
+    };
+
+    // ==================== GAME HELPERS ====================
+    function isCongested(playerIdx) {
+      const myPos = players[playerIdx].pos;
+      const others = players.filter((_, i) => i !== playerIdx).map(p => p.pos);
+      if (others.length === 0) return false;
+      return myPos - Math.max(...others) > 3;
+    }
+
+    function drawHand() {
+      const shuffled = [...CARD_POOL].sort(() => Math.random() - 0.5);
+      currentHand = shuffled.slice(0, 3);
+      if (!currentHand.some(c => c.move)) currentHand[0] = CARD_POOL[0];
+    }
+
+    function addLog(msg) {
+      logs = [msg, ...logs].slice(0, 30);
+      renderLogs();
+    }
+
+    // ==================== RENDERING ====================
+    function renderAll() {
+      renderStatusBar();
+      renderBoard();
+      renderTurnPanel();
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const logEl = document.getElementById('game-log');
+      logEl.innerHTML = logs.map(m => `<div class="px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 text-slate-200">${m}</div>`).join('');
+    }
+
+    function renderStatusBar() {
+      const bar = document.getElementById('status-bar');
+      bar.innerHTML = players.map((p, i) => {
+        const active = i === currentTurn;
+        const congested = isCongested(i);
+        return `
+          <div class="neon-card rounded-2xl p-3 sm:p-4 border transition-all ${active ? `${p.twBorder} shadow-lg` : 'border-slate-700/60 opacity-85'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-3.5 h-3.5 rounded-full shrink-0 ${p.tokenClass} ${active ? 'pulse-ring' : ''}"></span>
+                <span class="font-cyber font-bold text-sm sm:text-base truncate ${p.twText}">${p.name}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${p.shield ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[10px] text-emerald-300 font-bold">🛡️ โล่</span>' : ''}
+                ${congested ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-[10px] text-amber-300 font-bold">⚠️ แออัด</span>' : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-slate-950/70 rounded-xl py-1.5">
+                <div class="text-slate-400 text-[10px]">ตำแหน่ง</div>
+                <div class="font-cyber font-bold text-white">${p.pos}/${MAX_POS}</div>
+              </div>
+              <div class="bg-slate-950/70 rounded-xl py-1.5">
+                <div class="text-slate-400 text-[10px]">Token</div>
+                <div class="font-cyber font-bold text-amber-300">${p.tokens}/${WIN_TOKENS}</div>
+              </div>
+              <div class="bg-slate-950/70 rounded-xl py-1.5">
+                <div class="text-slate-400 text-[10px]">ว 4.2 ถูก</div>
+                <div class="font-cyber font-bold text-cyan-300">${p.correctQuiz}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBoard() {
+      const container = document.getElementById('board-lanes');
+      document.getElementById('round-badge').textContent = `รอบที่ ${roundNum}`;
+
+      container.innerHTML = players.map((p, laneIdx) => {
+        let tilesHtml = '';
+        for (let t = 0; t <= MAX_POS; t++) {
+          const type = TILE_TYPES[t] || 'normal';
+          const isHere = p.pos === t;
+          let tileClass = 'bg-slate-900/90 border-slate-700/70 text-slate-400';
+          let label = t;
+          let icon = '';
+          if (type === 'start') { tileClass = 'bg-slate-800 border-slate-500 text-slate-200'; label = 'START'; }
+          else if (type === 'finish') { tileClass = 'bg-emerald-500/20 border-emerald-400 text-emerald-300'; icon = '🏁'; }
+          else if (type === 'boost') { tileClass = 'bg-indigo-500/20 border-indigo-400/70 text-indigo-200'; icon = '⚡'; }
+          else if (type === 'checkpoint') { tileClass = 'bg-rose-500/20 border-rose-400/70 text-rose-200'; icon = '❓'; }
+          else if (type === 'congestion') { tileClass = 'bg-amber-500/20 border-amber-400/70 text-amber-200'; icon = '🚧'; }
+
+          tilesHtml += `
+            <div class="relative h-14 flex-1 rounded-xl border flex flex-col items-center justify-center ${tileClass} ${isHere ? 'ring-2 ring-white/80' : ''}">
+              <span class="text-[9px] font-bold opacity-80">${icon || label}</span>
+              ${icon ? `<span class="text-[9px] opacity-60">${t}</span>` : ''}
+              ${isHere ? `<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><div class="w-7 h-7 rounded-full ${p.tokenClass} border-2 border-white shadow-lg pulse-ring flex items-center justify-center text-[10px] font-black text-slate-950">P${laneIdx + 1}</div></div>` : ''}
+            </div>
+          `;
+        }
+        return `
+          <div class="flex items-center gap-2">
+            <div class="w-24 shrink-0 text-right pr-2">
+              <div class="font-cyber text-xs font-bold truncate ${p.twText}">${p.name}</div>
+              <div class="text-[10px] text-slate-500">เลน ${laneIdx + 1}</div>
+            </div>
+            <div class="flex-1 gap-1.5" style="display:grid; grid-template-columns: repeat(13, minmax(0, 1fr));">
+              ${tilesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTurnPanel() {
+      const p = players[currentTurn];
+      if (!p) return;
+      const titleEl = document.getElementById('turn-player-title');
+      titleEl.textContent = p.name;
+      titleEl.className = `font-cyber text-lg sm:text-xl font-bold ${p.twText}`;
+
+      document.getElementById('congestion-warning').classList.toggle('hidden', !isCongested(currentTurn));
+      document.getElementById('turn-status-badges').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600 text-xs text-slate-200">ช่อง ${p.pos}/${MAX_POS}</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-xs text-amber-300">Token: ${p.tokens}/${WIN_TOKENS}</span>
+      `;
+
+      const mine = isMyTurn();
+      document.getElementById('active-turn-area').classList.toggle('hidden', !mine);
+      document.getElementById('waiting-turn-banner').classList.toggle('hidden', mine);
+      document.getElementById('waiting-turn-name').textContent = p.name;
+
+      if (!mine) return;
+
+      const colorMap = {
+        cyan: 'border-cyan-400/50 hover:border-cyan-300 bg-cyan-950/30',
+        sky: 'border-sky-400/50 hover:border-sky-300 bg-sky-950/30',
+        indigo: 'border-indigo-400/50 hover:border-indigo-300 bg-indigo-950/30',
+        rose: 'border-rose-400/50 hover:border-rose-300 bg-rose-950/30',
+        emerald: 'border-emerald-400/50 hover:border-emerald-300 bg-emerald-950/30',
+        amber: 'border-amber-400/50 hover:border-amber-300 bg-amber-950/30',
+        fuchsia: 'border-fuchsia-400/50 hover:border-fuchsia-300 bg-fuchsia-950/30'
+      };
+
+      document.getElementById('cards-container').innerHTML = currentHand.map((c, idx) => `
+        <button onclick="playCard(${idx})" class="action-card text-left rounded-2xl p-4 border-2 ${colorMap[c.color]} flex flex-col justify-between min-h-[120px] shadow-lg">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <span class="text-2xl">${c.icon}</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-950/70 text-[10px] font-semibold uppercase tracking-wide text-slate-300">${c.type}</span>
+          </div>
+          <div>
+            <div class="font-cyber font-bold text-sm sm:text-base text-white mb-0.5">${c.name}</div>
+            <div class="text-xs text-slate-300 leading-snug">${c.desc}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // ==================== GAME ACTIONS ====================
+    window.playCard = (cardIdx) => {
+      if (isGameOver || !isMyTurn()) return;
+      const card = currentHand[cardIdx];
+      const p = players[currentTurn];
+      sfxClick();
+
+      if (card.id === 'ddos') { openTargetModal(); return; }
+      if (card.id === 'firewall') {
+        sfxShield();
+        p.shield = true;
+        addLog(`🛡️ <strong>${p.name}</strong> เปิดใช้งาน Firewall ป้องกันการโจมตี 1 ครั้ง`);
+        endTurn();
+        return;
+      }
+      if (card.id === 'cache') {
+        sfxMove();
+        p.tokens += 1;
+        addLog(`💎 <strong>${p.name}</strong> ใช้ Cache Boost ได้รับ +1 Data Token!`);
+        movePlayer(currentTurn, 1, false);
+        return;
+      }
+      if (card.id === 'challenge') {
+        addLog(`🧠 <strong>${p.name}</strong> กดท้าทายคำถาม Checkpoint ว 4.2!`);
+        openQuizModal(() => endTurn());
+        return;
+      }
+      if (card.move) {
+        let steps = card.move;
+        if (isCongested(currentTurn)) {
+          steps = Math.max(1, steps - 1);
+          addLog(`⚠️ <strong>${p.name}</strong> ติดความแออัด แบนด์วิดท์ลดลง เดินได้ ${steps} ช่อง`);
+        }
+        addLog(`${card.icon} <strong>${p.name}</strong> ใช้ ${card.name} เดินหน้า ${steps} ช่อง`);
+        movePlayer(currentTurn, steps, !!card.bypassCongestion);
+      }
+    };
+
+    function openTargetModal() {
+      document.getElementById('target-buttons').innerHTML = players.map((p, i) => {
+        if (i === currentTurn) return '';
+        return `
+          <button onclick="executeDDoS(${i})" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-400 flex items-center justify-between text-left transition-all">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3.5 h-3.5 rounded-full ${p.tokenClass}"></span>
+              <span class="font-bold text-white">${p.name}</span>
+            </div>
+            <span class="text-xs text-slate-300">ช่อง ${p.pos} ${p.shield ? '• 🛡️ มีโล่' : ''}</span>
+          </button>
+        `;
+      }).join('');
+      toggleModal('modal-target', true);
+    }
+
+    window.executeDDoS = (targetIdx) => {
+      toggleModal('modal-target', false);
+      const attacker = players[currentTurn];
+      const target = players[targetIdx];
+      if (target.shield) {
+        sfxShield();
+        target.shield = false;
+        addLog(`🛡️ <strong>${attacker.name}</strong> ยิง DDoS ใส่ <strong>${target.name}</strong> แต่โดน Firewall ป้องกันไว้ได้!`);
+      } else {
+        sfxAttack();
+        target.pos = Math.max(0, target.pos - 2);
+        addLog(`💥 <strong>${attacker.name}</strong> ยิง DDoS ใส่ <strong>${target.name}</strong> ถอยหลัง 2 ช่อง (เหลือช่อง ${target.pos})`);
+      }
+      endTurn();
+    };
+
+    function movePlayer(playerIdx, steps, bypassCongestion) {
+      sfxMove();
+      const p = players[playerIdx];
+      p.pos = Math.min(MAX_POS, p.pos + steps);
+      renderBoard();
+      renderStatusBar();
+
+      if (checkWin()) return;
+      const tileType = TILE_TYPES[p.pos] || 'normal';
+
+      if (tileType === 'boost') {
+        p.pos = Math.min(MAX_POS, p.pos + 1);
+        addLog(`⚡ <strong>${p.name}</strong> เหยียบช่อง Boost พุ่งเพิ่ม +1 ช่อง (ช่อง ${p.pos})`);
+        if (checkWin()) return;
+        endTurn();
+      } else if (tileType === 'congestion') {
+        if (bypassCongestion) {
+          addLog(`🔀 <strong>${p.name}</strong> ใช้ If-Else ข้ามช่องคอขวดได้อย่างปลอดภัย!`);
+        } else {
+          sfxWrong();
+          p.pos = Math.max(0, p.pos - 1);
+          addLog(`🚧 <strong>${p.name}</strong> ติดคอขวด ถอยหลัง 1 ช่อง (ช่อง ${p.pos})`);
+        }
+        endTurn();
+      } else if (tileType === 'checkpoint') {
+        addLog(`❓ <strong>${p.name}</strong> เข้าสู่ Checkpoint ว 4.2!`);
+        openQuizModal(() => endTurn());
+      } else {
+        endTurn();
+      }
+    }
+
+    // ==================== QUIZ LOGIC ====================
+    function getRandomQuestion() {
+      const pool = QUESTIONS.map((item, idx) => ({ item, idx })).filter(x => selectedLevel === 'all' || x.item.level === selectedLevel);
+      let available = pool.filter(x => !usedQuestionIdx.has(x.idx));
+      if (available.length === 0) { usedQuestionIdx.clear(); available = pool; }
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      usedQuestionIdx.add(chosen.idx);
+      return chosen.item;
+    }
+
+    function openQuizModal(onDone) {
+      pendingQuizResolve = onDone;
+      const qData = getRandomQuestion();
+      const p = players[currentTurn];
+
+      document.getElementById('quiz-level-badge').textContent = qData.level === 'primary' ? 'ประถม' : 'มัธยม';
+      document.getElementById('quiz-player-label').textContent = `คำถามสำหรับ: ${p.name}`;
+      document.getElementById('quiz-question').textContent = qData.q;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('btn-quiz-close').classList.add('hidden');
+
+      const indexedOpts = qData.options.map((text, i) => ({ text, isCorrect: i === qData.answer })).sort(() => Math.random() - 0.5);
+      document.getElementById('quiz-options').innerHTML = indexedOpts.map((opt, idx) => `
+        <button onclick="answerQuiz(${opt.isCorrect}, '${qData.explain.replace(/'/g, "\\'")}', this)" class="quiz-opt text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400 text-sm text-slate-100 transition-all">
+          <span class="inline-block w-6 font-bold text-cyan-400">${['A', 'B', 'C', 'D'][idx]}.</span> ${opt.text}
+        </button>
+      `).join('');
+
+      let timeLeft = 15;
+      document.getElementById('quiz-timer').textContent = `${timeLeft}s`;
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById('quiz-timer').textContent = `${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(quizTimerInterval);
+          answerQuiz(false, qData.explain, null, true);
+        }
+      }, 1000);
+
+      toggleModal('modal-quiz', true);
+    }
+
+    window.answerQuiz = (isCorrect, explain, btnEl, isTimeout = false) => {
+      clearInterval(quizTimerInterval);
+      document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+
+      const p = players[currentTurn];
+      const fb = document.getElementById('quiz-feedback');
+      const title = document.getElementById('quiz-result-title');
+      const exp = document.getElementById('quiz-explanation');
+
+      if (isCorrect) {
+        sfxCorrect();
+        p.correctQuiz += 1;
+        p.tokens += 1;
+        p.pos = Math.min(MAX_POS, p.pos + 2);
+        if (btnEl) btnEl.classList.add('border-emerald-400', 'bg-emerald-950/60');
+        fb.className = 'rounded-2xl p-4 mb-4 border border-emerald-400/50 bg-emerald-950/40';
+        title.className = 'font-bold text-sm mb-1 text-emerald-300';
+        title.textContent = '✅ ถูกต้อง! รับโบนัสเดินหน้า +2 ช่อง และ +1 Data Token';
+        addLog(`✅ <strong>${p.name}</strong> ตอบคำถาม ว 4.2 ถูก! (+2 ช่อง, +1 Token)`);
+      } else {
+        sfxWrong();
+        if (btnEl) btnEl.classList.add('border-rose-400', 'bg-rose-950/60');
+        fb.className = 'rounded-2xl p-4 mb-4 border border-rose-400/50 bg-rose-950/40';
+        title.className = 'font-bold text-sm mb-1 text-rose-300';
+        title.textContent = isTimeout ? '⏰ หมดเวลา! ติดสถานะ Packet Loss (ไม่ได้เดินเพิ่ม)' : '❌ ยังไม่ถูก! ติดสถานะ Packet Loss (ไม่ได้เดินเพิ่ม)';
+        addLog(`❌ <strong>${p.name}</strong> ตอบ Checkpoint ไม่ถูก (Packet Loss)`);
+      }
+      exp.textContent = `เฉลยสั้น: ${explain}`;
+      fb.classList.remove('hidden');
+      document.getElementById('btn-quiz-close').classList.remove('hidden');
+    };
+
+    window.finishQuiz = () => {
+      sfxClick();
+      toggleModal('modal-quiz', false);
+      renderBoard();
+      renderStatusBar();
+      if (checkWin()) return;
+      if (pendingQuizResolve) { const fn = pendingQuizResolve; pendingQuizResolve = null; fn(); }
+    };
+
+    // ==================== TURN & WIN LOGIC ====================
+    function checkWin() {
+      const winnerByPos = players.find(p => p.pos >= MAX_POS);
+      const winnerByToken = players.find(p => p.tokens >= WIN_TOKENS);
+      const winner = winnerByPos || winnerByToken;
+      if (winner) {
+        isGameOver = true;
+        sfxWin();
+        const reason = winnerByPos ? 'ส่ง Data Packet เข้าเส้นชัยช่องที่ 12 เป็นคนแรก!' : `สะสม Data Token ครบ ${WIN_TOKENS} เหรียญก่อนใคร!`;
+        if (mode === 'online') {
+          syncOnlineState({ status: 'finished', winner: { player: winner, reason } });
+        } else {
+          showGameOver(winner, reason);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function endTurn() {
+      if (isGameOver) return;
+      currentTurn = (currentTurn + 1) % players.length;
+      if (currentTurn === 0) roundNum += 1;
+      currentHand = [];
+      if (mode === 'online') {
+        syncOnlineState();
+      } else {
+        drawHand();
+        renderAll();
+      }
+    }
+
+    function showGameOver(winner, reason) {
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-waiting').classList.add('hidden');
+      document.getElementById('screen-gameover').classList.remove('hidden');
+      document.getElementById('winner-name').textContent = `ผู้ชนะ: ${winner.name}`;
+      document.getElementById('winner-reason').textContent = reason;
+
+      const sorted = [...players].sort((a, b) => (b.pos - a.pos) || (b.tokens - a.tokens) || (b.correctQuiz - a.correctQuiz));
+      const medals = ['🥇 อันดับ 1', '🥈 อันดับ 2', '🥉 อันดับ 3'];
+      document.getElementById('final-rankings').innerHTML = sorted.map((p, idx) => `
+        <div class="rounded-2xl p-4 bg-slate-900/90 border ${idx === 0 ? 'border-amber-400/60' : 'border-slate-700'} flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-sm text-amber-300 w-20">${medals[idx]}</span>
+            <span class="w-3.5 h-3.5 rounded-full ${p.tokenClass}"></span>
+            <span class="font-cyber font-bold text-white">${p.name}</span>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-300 text-right">
+            ช่อง <strong class="text-white">${p.pos}</strong> • Token <strong class="text-amber-300">${p.tokens}</strong> • ว 4.2 ถูก <strong class="text-cyan-300">${p.correctQuiz}</strong>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Boot
+    initFirebase();
+  </script>
+</body>
+</html>
