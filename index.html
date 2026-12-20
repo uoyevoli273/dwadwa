@@ -438,31 +438,35 @@
     let appId = 'packet-clash-3p-default';
     let roomUnsubscribe = null;
 
-    async function initFirebase() {
-      try {
-        if (typeof __app_id !== 'undefined') appId = __app_id;
-        if (typeof __firebase_config === 'undefined') {
-          setConnStatus(false, 'โหมดออฟไลน์');
-          return;
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
+  async function initFirebase() {
+  try {
+    if (typeof __app_id !== 'undefined') appId = __app_id;
+    const __firebase_config = JSON.stringify({
+      apiKey: "AIzaSyDajyw-uLz5bnJ9obuSpOkzXJb1BqXswkc",
+      authDomain: "planning-with-ai-258bf.firebaseapp.com",
+      databaseURL: "https://planning-with-ai-258bf-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "planning-with-ai-258bf",
+      storageBucket: "planning-with-ai-258bf.firebasestorage.app",
+      messagingSenderId: "763040491819",
+      appId: "1:763040491819:web:c6d77e3e49eb9cfe25fd6e"
+    });
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    auth = getAuth(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-        currentUser = auth.currentUser;
-        setConnStatus(true, 'เชื่อมต่อออนไลน์แล้ว');
-      } catch (err) {
-        console.error('Firebase init error:', err);
-        setConnStatus(false, 'ออฟไลน์');
-      }
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
     }
-
+    currentUser = auth.currentUser;
+    setConnStatus(true, 'เชื่อมต่อออนไลน์แล้ว');
+  } catch (err) {
+    console.error('Firebase init error:', err);
+    setConnStatus(false, 'ออฟไลน์');
+  }
+}
     function setConnStatus(ok, text) {
       const dot = document.getElementById('conn-dot');
       const txt = document.getElementById('conn-text');
